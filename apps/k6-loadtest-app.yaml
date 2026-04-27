@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: k6-loadtest-app
+  namespace: ns-loadtest
+spec:
+  project: default
+
+  destination:
+    namespace: ns-loadtest
+    name: in-cluster
+
+  sources:
+    # 1. k6 operator Helm
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: k6-operator
+      targetRevision: 4.3.2
+      helm:
+        valueFiles:
+          - $values/common/values.yaml
+
+    # 2. values 참조 정보
+    - repoURL: 'https://xxx.com/k6-loadtest.git'
+      targetRevision: main
+      ref: values
+
+    # 3. common 공통 자원
+    - repoURL: 'https://xxx.com/k6-loadtest.git'
+      targetRevision: main
+      path: common
+
+    # 4. mpe 부하테스트 자원 (ConfigMap, TestRun)
+    - repoURL: 'https://xxx.com/k6-loadtest.git'
+      targetRevision: main
+      path: resources/api-test
+
